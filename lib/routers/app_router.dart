@@ -5,7 +5,6 @@ import 'package:myfinance/utils/snackbar_helper.dart';
 
 // Memanggil satu file pintu masuk utama untuk semua screen
 import 'package:myfinance/utils/screens.dart';
-import 'package:myfinance/views/group_menu_screen.dart';
 
 class AppRouter {
   /// Peta Router Dinamis (Registry)
@@ -14,6 +13,32 @@ class AppRouter {
     'menu_screen.dart': const MenuScreen(),
     'user_screen.dart': const UserScreen(),
     'group_menu_screen.dart': GroupMenuScreen(),
+    'master_cash_flow_screen.dart': const MasterCashFlowScreen(),
+    'coa_screen.dart': const CoaScreen(),
+    'general_journal_screen.dart': const GeneralJournalScreen(),
+    'general_ledger_screen.dart': const GeneralLedgerScreen(),
+    'trial_balance_screen.dart': const TrialBalanceScreen(),
+    'cash_receipt_screen.dart': const CashReceiptScreen(),
+    'cash_payment_screen.dart': const CashPaymentScreen(),
+    'bank_transfer_screen.dart': const BankTransferScreen(),
+    'cash_bank_book_screen.dart': const CashBankBookScreen(),
+    'income_statement_screen.dart': const IncomeStatementScreen(),
+    'balance_sheet_screen.dart': const BalanceSheetScreen(),
+    'cash_flow_statement_screen.dart': const CashFlowStatementScreen(),
+    'closing_period_screen.dart': const ClosingPeriodScreen(),
+    'audit_accounting_screen.dart': const AuditAccountingScreen(),
+    'accounting_dashboard_screen.dart': const AccountingDashboardScreen(),
+    'finance_dashboard_screen.dart': const FinanceDashboardScreen(),
+    'master_item_type_screen.dart': const MasterItemTypeScreen(),
+    'master_item_screen.dart': const MasterItemScreen(),
+    'purchase_request_screen.dart': const PurchaseRequestScreen(),
+    'purchase_order_screen.dart': const PurchaseOrderScreen(),
+    'po_receipt_screen.dart': const PoReceiptScreen(),
+    'purchase_payment_screen.dart': const PurchasePaymentScreen(),
+    'coa_category_screen.dart': const CoaCategoryScreen(),
+    'cash_bank_account_screen.dart': const CashBankAccountScreen(),
+    'tax_screen.dart': const TaxScreen(),
+    'master_unit_screen.dart': const MasterUnitScreen(),
   };
 
   /// Fungsi Pembantu (Helper) untuk mengambil Widget halaman secara dinamis.

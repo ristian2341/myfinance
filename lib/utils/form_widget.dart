@@ -283,7 +283,9 @@ Widget buildSearchableDropdown({
               ),
             ),
             menuProps: MenuProps(
-              borderRadius: BorderRadius.circular(10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               elevation: 6,
             ),
             fit: FlexFit.loose,

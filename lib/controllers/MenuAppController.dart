@@ -5,6 +5,7 @@ import 'package:myfinance/repository/MenuRepository.dart';
 import 'package:myfinance/models/MenuModel.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:myfinance/utils/snackbar_helper.dart';
+import 'package:myfinance/controllers/HomeController.dart';
 
 class MenuAppController extends GetxController {
   final box = GetStorage();
@@ -96,10 +97,10 @@ class MenuAppController extends GetxController {
         // 1. Ubah nama variabel lokal penampung (misal: items)
         List<MenuModel> items = menu.map((e) => MenuModel.fromMap(e)).toList();
 
-        // 2. Assign ke RxList milik Controller (this.menuList)
-        this.menuList.assignAll(items);
+        // 2. Assign ke RxList utama milik Controller (menuListRaw)
+        menuListRaw.assignAll(items);
       } else {
-        this.menuList.clear(); // Kosongkan list UI jika DB kosong
+        menuListRaw.clear(); // Kosongkan list UI jika DB kosong
         clearText();
       }
     } catch (e) {
@@ -112,7 +113,8 @@ class MenuAppController extends GetxController {
   void clearText() {
     idMenuController.clear();
     namaMenuController.clear();
-    idHeaderController.clear();
+    idHeaderController.text = '0';
+    selectedHeader.value = '0';
     levelController.clear();
     urutanController.clear();
     urlMenuController.clear();
@@ -123,16 +125,18 @@ class MenuAppController extends GetxController {
     idSettingTemp.value = 1;
   }
 
-  Future<void> loadHeaderMenu() async {
+  Future<void> loadHeaderMenu({int? excludeId}) async {
     try {
       final repoMenu = MenuRepository(db);
-      final listMenu = await repoMenu.getHeaderMenu();
+      final listMenu = await repoMenu.getHeaderMenu(excludeId: excludeId);
 
-      if (listMenu.isNotEmpty) {
-        for (var menu in listMenu) {
-          headerList[menu.idMenu.toString()] = menu.nama;
-        }
+      final Map<String, String> items = {
+        '0': '-- Tanpa Header (Menu Utama) --',
+      };
+      for (var menu in listMenu) {
+        items[menu.idMenu.toString()] = menu.nama;
       }
+      headerList.assignAll(items);
     } catch (e) {
       // Handle error jika diperlukan
       print('Error saat mengambil data header menu: $e');
@@ -157,7 +161,16 @@ class MenuAppController extends GetxController {
     super.onClose();
   }
 
-  void simpanData() async {
+  Future<void> _refreshSidebarMenu() async {
+    if (Get.isRegistered<HomeController>()) {
+      final homeCtrl = Get.find<HomeController>();
+      if (homeCtrl.userCode.value.isNotEmpty) {
+        await homeCtrl.fetchUserMenu(homeCtrl.userCode.value);
+      }
+    }
+  }
+
+  Future<void> simpanData() async {
     try {
       isLoading.value = true;
       final repoMenu = MenuRepository(db);
@@ -165,12 +178,19 @@ class MenuAppController extends GetxController {
       // 1. Ambil & parse id_menu dari controller jika ada
       int idMenu = int.tryParse(idMenuController.text.trim()) ?? 0;
 
+      // Ambil id_header dari text controller atau fallback ke selectedHeader
+      final String rawIdHeader = idHeaderController.text.trim().isNotEmpty
+          ? idHeaderController.text.trim()
+          : selectedHeader.value.trim();
+      final int idHeaderVal = int.tryParse(rawIdHeader) ?? 0;
+      final String computedLevel = (idHeaderVal == 0 ? 1 : 2).toString();
+
       // 2. Siapkan Payload agar tidak terduplikasi di if-else
       final Map<String, dynamic> payload = {
         'id_menu': idMenu,
         'nama': namaMenuController.text.trim(),
-        'id_header': idHeaderController.text.trim(),
-        'level': levelController.text.trim(),
+        'id_header': idHeaderVal.toString(),
+        'level': computedLevel,
         'urutan': urutanController.text.trim(),
         'url_menu': urlMenuController.text.trim(),
         'read': canReadController.value ? 1 : 0,
@@ -190,19 +210,13 @@ class MenuAppController extends GetxController {
         menuResult = await repoMenu.insertMenu(payload);
       }
 
-      // 🔄 2. RELOAD DATA TABEL DARI DATABASE
-      await dataMenu(); // <--- Panggil method fetch/get list data kamu di sini
+      // 🔄 2. RELOAD DATA TABEL, HEADER DROPDOWN & SIDEBAR MENU
+      await dataMenu();
+      await loadHeaderMenu();
+      await _refreshSidebarMenu();
 
       // 4. Cek hasil kembalian (bisa berupa List dari DB)
       if (menuResult != null && (menuResult is List && menuResult.isNotEmpty)) {
-        // Mapping data hasil dari Database ke Model
-        // List<MenuModel> updatedList = (menuResult as List)
-        //     .map((e) => MenuModel.fromMap(e))
-        //     .toList();
-
-        // Assign ke RxList utama milik Controller/State (Ganti 'menuListRx' dengan nama variabel RxList kamu)
-        // menuListRx.assignAll(updatedList);
-
         SnackbarHelper.success("Data Menu Berhasil Disimpan");
 
         isFormMode.value = false;
@@ -221,18 +235,19 @@ class MenuAppController extends GetxController {
 
   /// Isi form dengan data dari baris tabel yang dipilih (mode Update)
   void isiFormUpdate(MenuModel menu) {
+    final String headerVal = (menu.idHeader ?? 0).toString();
     idMenuController.text = menu.idMenu.toString();
     namaMenuController.text = menu.nama;
-    idHeaderController.text = (menu.idHeader ?? 0).toString();
+    idHeaderController.text = headerVal;
     levelController.text = (menu.level ?? 0).toString();
     urutanController.text = (menu.urutan ?? 0).toString();
     urlMenuController.text = menu.urlMenu ?? '';
-    selectedHeader.value = (menu.idHeader ?? 0).toString();
+    selectedHeader.value = headerVal;
     canReadController.value = menu.canRead;
     canCreateController.value = menu.canCreate;
     canUpdateController.value = menu.canUpdate;
     canDeleteController.value = menu.canDelete;
-    loadHeaderMenu();
+    loadHeaderMenu(excludeId: menu.idMenu);
     isFormMode.value = true;
   }
 
@@ -264,6 +279,8 @@ class MenuAppController extends GetxController {
       final bool berhasil = await repoMenu.deleteMenu(idMenu);
       if (berhasil) {
         await dataMenu();
+        await loadHeaderMenu();
+        await _refreshSidebarMenu();
         SnackbarHelper.success("Menu berhasil dihapus");
       } else {
         SnackbarHelper.danger('Data tidak ditemukan atau sudah dihapus');

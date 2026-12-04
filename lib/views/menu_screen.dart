@@ -17,10 +17,9 @@ class MenuScreen extends StatelessWidget {
         ? (lebarLayar - 32)
         : minLebarTabel;
 
-    return SelectionArea(
-      child: Scaffold(
-        // 🟢 Set latar belakang utama dengan warna gelap netral
-        backgroundColor: const Color(0xFF1E1E24),
+    return Scaffold(
+      // 🟢 Set latar belakang utama dengan warna gelap netral
+      backgroundColor: const Color(0xFF1E1E24),
 
         // ================= APPBAR DENGAN TOMBOL DINAMIS =================
         appBar: AppBar(
@@ -517,8 +516,7 @@ class MenuScreen extends StatelessWidget {
             );
           }
         }),
-      ),
-    );
+      );
   }
 
   // ================= WIDGET FORM INPUT MENU BARU =================
@@ -527,9 +525,8 @@ class MenuScreen extends StatelessWidget {
         menuCtrl.idMenuController.text.trim().isEmpty;
     final String cardTitle = isNewMenu ? "Form Menu Baru" : "Form Update Menu";
 
-    return SelectionArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(8.0),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(8.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -541,7 +538,7 @@ class MenuScreen extends StatelessWidget {
                   : Icons.edit_note_rounded,
               children: [
                 // 1. Jika BUKAN menu baru (!isNewMenu), munculkan field Id Menu
-                if (isNewMenu) ...[
+                if (!isNewMenu) ...[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -599,7 +596,8 @@ class MenuScreen extends StatelessWidget {
 
                         // 3. Callback onChanged menerima String? (ID/Key dari menu yang dipilih)
                         onChanged: (val) {
-                          menuCtrl.idHeaderController.text = val.toString();
+                          menuCtrl.idHeaderController.text = (val ?? '0')
+                              .toString();
                         },
                         focusNode: menuCtrl.fnIdHeader,
                         nextFocusNode: menuCtrl.fnUrlMenu,
@@ -720,10 +718,7 @@ class MenuScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton.icon(
-                  onPressed: () {
-                    menuCtrl.simpanData();
-                    menuCtrl.isFormMode.value = false;
-                  },
+                  onPressed: () => menuCtrl.simpanData(),
                   icon: const Icon(
                     Icons.save_rounded,
                     size: 20,
@@ -786,7 +781,6 @@ class MenuScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

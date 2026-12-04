@@ -12,9 +12,8 @@ class GroupMenuScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final GroupMenuController groupMenuCtrl = Get.put(GroupMenuController());
 
-    return SelectionArea(
-      child: Scaffold(
-        backgroundColor: const Color(0xFF1E1E24),
+    return Scaffold(
+      backgroundColor: const Color(0xFF1E1E24),
         // ================= APPBAR DENGAN TOMBOL DINAMIS =================
         appBar: AppBar(
           title: Obx(
@@ -96,8 +95,7 @@ class GroupMenuScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   // ================= WIDGET MASTER CHECKLIST TABLE =================
@@ -457,9 +455,8 @@ class GroupMenuScreen extends StatelessWidget {
         ? "Form Header Group Menu Baru"
         : "Form Header Update Group Menu";
 
-    return SelectionArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(12.0),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -581,8 +578,7 @@ class GroupMenuScreen extends StatelessWidget {
             const SizedBox(height: 24),
           ],
         ),
-      ),
-    );
+      );
   }
 
   // ================= WIDGET TABEL DETAIL MENU DENGAN CHECKBOX =================

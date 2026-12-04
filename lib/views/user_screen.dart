@@ -18,10 +18,9 @@ class UserScreen extends StatelessWidget {
         ? (lebarLayar - 32)
         : minLebarTabel;
 
-    return SelectionArea(
-      child: Scaffold(
-        // 🟢 Set latar belakang utama dengan warna gelap netral
-        backgroundColor: const Color(0xFF1E1E24),
+    return Scaffold(
+      // 🟢 Set latar belakang utama dengan warna gelap netral
+      backgroundColor: const Color(0xFF1E1E24),
 
         // ================= APPBAR DENGAN TOMBOL DINAMIS =================
         appBar: AppBar(
@@ -485,8 +484,7 @@ class UserScreen extends StatelessWidget {
             );
           }
         }),
-      ),
-    );
+      );
   }
 
   // ================= WIDGET FORM INPUT USER BARU =================
@@ -499,9 +497,8 @@ class UserScreen extends StatelessWidget {
     if (!isNewUser) {
       userCtrl.passwordController.text = "";
     }
-    return SelectionArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(8.0),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(8.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -818,7 +815,6 @@ class UserScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

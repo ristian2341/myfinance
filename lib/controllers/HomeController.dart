@@ -114,6 +114,22 @@ class HomeController extends GetxController with GetTickerProviderStateMixin {
       }
 
       if (isDeveloper.value == 1) {
+        if (!listMenu.any((m) => m.urlMenu == 'master_cash_flow_screen.dart')) {
+          listMenu.add(
+            MenuModel(
+              idMenu: 201,
+              nama: 'Master Cash Flow',
+              idHeader: 0,
+              level: 1,
+              urutan: 2,
+              urlMenu: 'master_cash_flow_screen.dart',
+              canRead: true,
+              canCreate: true,
+              canUpdate: true,
+              canDelete: true,
+            ),
+          );
+        }
         listMenu.addAll([
           MenuModel(
             idMenu: 9991,

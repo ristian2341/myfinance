@@ -62,7 +62,7 @@ class MenuRepository {
   Future<List<Map<String, dynamic>>> getAllMenu() async {
     try {
       String sql =
-          "SELECT menu.*,m.nama as header FROM menu left join menu m on(m.id_menu = menu.id_header) order by id_menu,id_header,urutan";
+          "SELECT menu.*,m.nama as header FROM menu left join menu m on(m.id_menu = menu.id_header) order by menu.id_menu,menu.id_header,menu.urutan";
 
       final List<Map<String, dynamic>> maps = await _db.rawQuery(sql);
 
@@ -77,9 +77,13 @@ class MenuRepository {
     }
   }
 
-  Future<List<MenuModel>> getHeaderMenu() async {
+  Future<List<MenuModel>> getHeaderMenu({int? excludeId}) async {
     try {
-      // Ambil semua menu dari tabel menu tanpa filter user
+      // Ambil semua menu header dari tabel menu tanpa filter user
+      final String excludeClause =
+          excludeId != null ? ' AND m.id_menu != ?' : '';
+      final List<Object?> args = excludeId != null ? [excludeId] : [];
+
       final List<Map<String, dynamic>> maps = await _db.rawQuery('''
         SELECT 
           m.id_menu, 
@@ -92,13 +96,14 @@ class MenuRepository {
           1 AS `create`, 
           1 AS `update`, 
           1 AS `delete`
-        FROM menu m where (m.url_menu='' or m.url_menu = '#')
+        FROM menu m
+        WHERE (m.url_menu IS NULL OR m.url_menu = '' OR m.url_menu = '#')$excludeClause
         ORDER BY m.urutan ASC
-      ''');
+      ''', args);
 
       return List.generate(maps.length, (i) => MenuModel.fromMap(maps[i]));
     } catch (e) {
-      SnackbarHelper.danger("Error SQLite Query Menu Developer: $e");
+      SnackbarHelper.danger("Error SQLite Query Header Menu: $e");
       return [];
     }
   }

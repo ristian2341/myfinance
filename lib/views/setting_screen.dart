@@ -13,8 +13,7 @@ class SettingScreen extends StatelessWidget {
     final SettingController settingCtrl = Get.put(SettingController());
 
     // KUNCI PERBAIKAN 1: Menghapus Scaffold bawaan agar menyatu dengan Card & Expanded Workspace
-    return SelectionArea(
-      child: SingleChildScrollView(
+    return SingleChildScrollView(
         padding: const EdgeInsets.all(
           16.0,
         ), // Padding disesuaikan agar pas di dalam Card Workspace
@@ -166,7 +165,6 @@ class SettingScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

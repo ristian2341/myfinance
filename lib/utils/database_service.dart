@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:bcrypt/bcrypt.dart';
+import 'package:myfinance/utils/accounting_database_schema.dart';
 
 class DatabaseService extends GetxService {
   late Database _db;
@@ -30,10 +31,21 @@ class DatabaseService extends GetxService {
 
     _db = await openDatabase(
       path,
-      version: 1,
-      onCreate: _createDB,
+      version: 3,
+      onCreate: (db, version) async {
+        await _createDB(db, version);
+        await AccountingDatabaseSchema.createTables(db);
+        await AccountingDatabaseSchema.seedDefaults(db);
+      },
       onUpgrade: (db, oldVersion, newVersion) async {
-        await _createDB(db, newVersion);
+        await _createCashFlowTable(db);
+        await AccountingDatabaseSchema.createTables(db);
+        await AccountingDatabaseSchema.seedDefaults(db);
+      },
+      onOpen: (db) async {
+        await _createCashFlowTable(db);
+        await AccountingDatabaseSchema.createTables(db);
+        await AccountingDatabaseSchema.seedDefaults(db);
       },
       onConfigure: _onConfigure,
     );
@@ -43,11 +55,67 @@ class DatabaseService extends GetxService {
     await db.execute('PRAGMA foreign_keys = ON');
   }
 
+  Future<void> _createCashFlowTable(Database db) async {
+    // TABEL 8: Master Cash Flow
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS master_cash_flow (
+        code TEXT NOT NULL DEFAULT '',
+        parent_code TEXT DEFAULT NULL,
+        nama TEXT DEFAULT NULL,
+        debet REAL DEFAULT 0,
+        kredit REAL DEFAULT 0,
+        created_at TEXT DEFAULT NULL,
+        created_by TEXT DEFAULT NULL,
+        updated_by TEXT DEFAULT NULL,
+        updated_at TEXT DEFAULT NULL,
+        PRIMARY KEY (code)
+      )
+    ''');
+
+    // Sediakan tabel alias mastet_cash_flow sesuai permintaan spesifik
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS mastet_cash_flow (
+        code TEXT NOT NULL DEFAULT '',
+        parent_code TEXT DEFAULT NULL,
+        nama TEXT DEFAULT NULL,
+        debet REAL DEFAULT 0,
+        kredit REAL DEFAULT 0,
+        created_at TEXT DEFAULT NULL,
+        created_by TEXT DEFAULT NULL,
+        updated_by TEXT DEFAULT NULL,
+        updated_at TEXT DEFAULT NULL,
+        PRIMARY KEY (code)
+      )
+    ''');
+
+    // Pastikan menu Master Cash Flow terdaftar di tabel menu & menu_user
+    try {
+      final List<Map<String, dynamic>> checkMenu = await db.rawQuery(
+        "SELECT id_menu FROM menu WHERE url_menu = 'master_cash_flow_screen.dart'",
+      );
+      if (checkMenu.isEmpty) {
+        await db.rawInsert('''
+          INSERT INTO menu (id_menu, nama, id_header, level, urutan, url_menu, posisi, `read`, `create`, `update`, `delete`)
+          VALUES (201, 'Master Cash Flow', 0, 1, 2, 'master_cash_flow_screen.dart', 'main', 1, 1, 1, 1)
+        ''');
+
+        await db.rawInsert('''
+          INSERT INTO menu_user (id_menu, user_code, `read`, `create`, `update`, `delete`)
+          VALUES (201, 'USR-2026052601', 1, 1, 1, 1)
+        ''');
+      }
+    } catch (e) {
+      print("Warning saat registrasi menu master cash flow: \$e");
+    }
+  }
+
   Future _createDB(Database db, int version) async {
     var batch = db.batch();
 
     // Hapus tabel jika sudah ada (DROP TABLE IF EXISTS)
     // Diurutkan dari tabel relasi (child) ke tabel utama (parent) untuk menghindari Foreign Key constraint
+    batch.execute('DROP TABLE IF EXISTS mastet_cash_flow');
+    batch.execute('DROP TABLE IF EXISTS master_cash_flow');
     batch.execute('DROP TABLE IF EXISTS group_menu_detail');
     batch.execute('DROP TABLE IF EXISTS group_menu');
     batch.execute('DROP TABLE IF EXISTS menu_user');
@@ -195,6 +263,53 @@ class DatabaseService extends GetxService {
         FOREIGN KEY (id_menu) REFERENCES menu (id_menu) ON DELETE CASCADE
       )
     ''');
+
+    // TABEL 8: Master Cash Flow
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS master_cash_flow (
+        code TEXT NOT NULL DEFAULT '',
+        parent_code TEXT DEFAULT NULL,
+        nama TEXT DEFAULT NULL,
+        debet REAL DEFAULT 0,
+        kredit REAL DEFAULT 0,
+        created_at TEXT DEFAULT NULL,
+        created_by TEXT DEFAULT NULL,
+        updated_by TEXT DEFAULT NULL,
+        updated_at TEXT DEFAULT NULL,
+        PRIMARY KEY (code)
+      )
+    ''');
+
+    // TABEL 8: Master Cash Flow
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS master_cash_flow (
+        code TEXT NOT NULL DEFAULT '',
+        parent_code TEXT DEFAULT NULL,
+        nama TEXT DEFAULT NULL,
+        debet REAL DEFAULT 0,
+        kredit REAL DEFAULT 0,
+        created_at TEXT DEFAULT NULL,
+        created_by TEXT DEFAULT NULL,
+        updated_by TEXT DEFAULT NULL,
+        updated_at TEXT DEFAULT NULL,
+        PRIMARY KEY (code)
+      )
+    ''');
+
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS mastet_cash_flow (
+        code TEXT NOT NULL DEFAULT '',
+        parent_code TEXT DEFAULT NULL,
+        nama TEXT DEFAULT NULL,
+        debet REAL DEFAULT 0,
+        kredit REAL DEFAULT 0,
+        created_at TEXT DEFAULT NULL,
+        created_by TEXT DEFAULT NULL,
+        updated_by TEXT DEFAULT NULL,
+        updated_at TEXT DEFAULT NULL,
+        PRIMARY KEY (code)
+      )
+    ''');
     // -------------------------------------------------------
     // INJECT DATA AWAL DEFAULT (Seeding Data Ristian & Menu)
     // -------------------------------------------------------
@@ -262,6 +377,30 @@ class DatabaseService extends GetxService {
     // 4. Hubungkan Menu ke User Ristian (Menu User)
     batch.insert('menu_user', {
       'id_menu': 1,
+      'user_code': 'USR-2026052601',
+      'read': 1,
+      'create': 1,
+      'update': 1,
+      'delete': 1,
+    });
+
+    // 4b. Menu Master Cash Flow
+    batch.insert('menu', {
+      'id_menu': 201,
+      'nama': 'Master Cash Flow',
+      'id_header': 0,
+      'level': 1,
+      'urutan': 2,
+      'url_menu': 'master_cash_flow_screen.dart',
+      'posisi': 'main',
+      'read': 1,
+      'create': 1,
+      'update': 1,
+      'delete': 1,
+    });
+
+    batch.insert('menu_user', {
+      'id_menu': 201,
       'user_code': 'USR-2026052601',
       'read': 1,
       'create': 1,
